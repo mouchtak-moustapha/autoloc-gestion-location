@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoLoc — Connexion</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="login-body">
+
+  <div class="login-container animate-fade-in">
+    <div class="login-header">
+      <div class="logo-box">
+        <i class="fa-solid fa-car-rear logo-icon"></i>
+        <h2>AutoLoc</h2>
+      </div>
+      <p>Gestion d'Agence de Location</p>
+    </div>
+
+    <div id="loginAlert" class="login-alert">
+      <i class="fa-solid"></i>
+      <span id="loginAlertText"></span>
+    </div>
+
+    <form id="loginForm" novalidate>
+      <div class="form-group">
+        <label for="email"><i class="fa-solid fa-envelope"></i> Email</label>
+        <input type="email" id="email" placeholder="admin@location.com" autocomplete="off">
+        <div id="emailError" class="error-msg"><i class="fa-solid fa-circle-exclamation"></i> <span></span></div>
+      </div>
+
+      <div class="form-group">
+        <label for="password"><i class="fa-solid fa-lock"></i> Mot de passe</label>
+        <div class="input-password-wrapper">
+          <input type="password" id="password" placeholder="••••••••">
+          <button type="button" class="toggle-password" data-toggle="password" aria-label="Afficher le mot de passe">
+            <i class="fa-solid fa-eye"></i>
+          </button>
+        </div>
+        <div id="passwordError" class="error-msg"><i class="fa-solid fa-circle-exclamation"></i> <span></span></div>
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword"><i class="fa-solid fa-shield-halved"></i> Confirmation</label>
+        <div class="input-password-wrapper">
+          <input type="password" id="confirmPassword" placeholder="••••••••">
+          <button type="button" class="toggle-password" data-toggle="confirmPassword" aria-label="Afficher la confirmation">
+            <i class="fa-solid fa-eye"></i>
+          </button>
+        </div>
+        <div id="confirmPasswordError" class="error-msg"><i class="fa-solid fa-circle-exclamation"></i> <span></span></div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">
+        <i class="fa-solid fa-right-to-bracket"></i> Se connecter
+      </button>
+    </form>
+  </div>
+
+  <script src="js/login.js"></script>
+</body>
+</html>

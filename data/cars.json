@@ -1,0 +1,7 @@
+[
+  { "id": 1, "marque": "Dacia", "modele": "Logan", "annee": 2022, "immatriculation": "12345-A-12", "prixJour": 300, "disponible": true },
+  { "id": 2, "marque": "Renault", "modele": "Clio", "annee": 2023, "immatriculation": "54321-B-6", "prixJour": 350, "disponible": false },
+  { "id": 3, "marque": "Hyundai", "modele": "Tucson", "annee": 2021, "immatriculation": "78965-D-25", "prixJour": 600, "disponible": true },
+  { "id": 4, "marque": "Peugeot", "modele": "208", "annee": 2024, "immatriculation": "11223-W-9", "prixJour": 380, "disponible": true },
+  { "id": 5, "marque": "Toyota", "modele": "Yaris", "annee": 2020, "immatriculation": "45678-A-77", "prixJour": 320, "disponible": false }
+]

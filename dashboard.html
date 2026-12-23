@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoLoc — Tableau de Bord</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://unpkg.com/jspdf-autotable@3.5.29/dist/jspdf.plugin.autotable.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <nav class="navbar">
+    <div class="nav-brand">
+      <i class="fa-solid fa-car-rear"></i>
+      <span>AutoLoc</span>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+    <div class="nav-links">
+      <a href="#" class="nav-link active" data-section="dashboard-section"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+      <a href="#" class="nav-link" data-section="cars-section"><i class="fa-solid fa-car"></i> Voitures</a>
+      <a href="#" class="nav-link" data-section="clients-section"><i class="fa-solid fa-users"></i> Clients</a>
+      <a href="#" class="nav-link" data-section="reservations-section"><i class="fa-solid fa-calendar-days"></i> Réservations</a>
+      <button id="themeToggle" class="btn-icon" title="Changer de thème"><i class="fa-solid fa-moon"></i></button>
+      <button id="logoutBtn" class="btn btn-danger btn-sm"><i class="fa-solid fa-power-off"></i> Déconnexion</button>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    
+    <section id="dashboard-section" class="section active animate-fade-in">
+      <div class="section-header">
+        <h1>Tableau de Bord</h1>
+        <p>Vue globale de l'activité de l'agence</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card card">
+          <div class="stat-icon blue"><i class="fa-solid fa-car"></i></div>
+          <div class="stat-info">
+            <span class="stat-label">Total Voitures</span>
+            <h3 id="statTotalCars">0</h3>
+          </div>
+        </div>
+        <div class="stat-card card">
+          <div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div>
+          <div class="stat-info">
+            <span class="stat-label">Disponibles</span>
+            <h3 id="statAvailableCars">0</h3>
+          </div>
+        </div>
+        <div class="stat-card card">
+          <div class="stat-icon red"><i class="fa-solid fa-key"></i></div>
+          <div class="stat-info">
+            <span class="stat-label">Louées</span>
+            <h3 id="statRentedCars">0</h3>
+          </div>
+        </div>
+        <div class="stat-card card">
+          <div class="stat-icon purple"><i class="fa-solid fa-users"></i></div>
+          <div class="stat-info">
+            <span class="stat-label">Clients</span>
+            <h3 id="statClients">0</h3>
+          </div>
+        </div>
+        <div class="stat-card card">
+          <div class="stat-icon orange"><i class="fa-solid fa-calendar-check"></i></div>
+          <div class="stat-info">
+            <span class="stat-label">Réservations</span>
+            <h3 id="statReservations">0</h3>
+          </div>
+        </div>
+        <div class="stat-card card">
+          <div class="stat-icon gold"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+          <div class="stat-info">
+            <span class="stat-label">Revenus</span>
+            <h3 id="statRevenue">0 DH</h3>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-details grid-2">
+        <div class="card occupancy-card">
+          <h3><i class="fa-solid fa-chart-line"></i> Taux d'occupation de la flotte</h3>
+          <div class="progress-bar-container">
+            <div id="occupationFill" class="progress-bar-fill"></div>
+          </div>
+          <p id="occupationLabel" class="subtext">Calcul en cours...</p>
+        </div>
+        <div class="card recent-card">
+          <h3><i class="fa-solid fa-clock-rotate-left"></i> Dernières Réservations</h3>
+          <div id="recentReservations" class="mini-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cars-section" class="section animate-fade-in">
+      <div class="section-header flex-between">
+        <div>
+          <h1>Gestion du Parc Automobile</h1>
+          <p>Ajoutez, modifiez ou supprimez les véhicules de la flotte</p>
+        </div>
+        <button class="btn btn-primary" onclick="openCarModal()"><i class="fa-solid fa-plus"></i> Nouvelle Voiture</button>
+      </div>
+
+      <div class="table-toolbar card">
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="searchCar" placeholder="Rechercher par marque, modèle ou immatriculation...">
+        </div>
+      </div>
+
+      <div class="table-container card">
+        <table id="carsTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Marque</th>
+              <th>Modèle</th>
+              <th>Année</th>
+              <th>Immatriculation</th>
+              <th>Prix / Jour</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="carsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="clients-section" class="section animate-fade-in">
+      <div class="section-header flex-between">
+        <div>
+          <h1>Gestion de la Clientèle</h1>
+          <p>Consultez et éditez les fiches clients enregistrées</p>
+        </div>
+        <button class="btn btn-primary" onclick="openClientModal()"><i class="fa-solid fa-plus"></i> Nouveau Client</button>
+      </div>
+
+      <div class="table-toolbar card">
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="searchClient" placeholder="Rechercher par nom, prénom ou email...">
+        </div>
+      </div>
+
+      <div class="table-container card">
+        <table id="clientsTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nom complet</th>
+              <th>Téléphone</th>
+              <th>Email</th>
+              <th>N° Permis</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="clientsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="reservations-section" class="section animate-fade-in">
+      <div class="section-header flex-between">
+        <div>
+          <h1>Gestion des Réservations</h1>
+          <p>Planifiez les locations et gérez les encaissements</p>
+        </div>
+        <div class="flex-gap">
+          <button class="btn btn-success" onclick="exportPDF()"><i class="fa-solid fa-file-pdf"></i> PDF</button>
+          <button class="btn btn-gold" onclick="exportExcel()"><i class="fa-solid fa-file-excel"></i> Excel</button>
+          <button class="btn btn-primary" onclick="openReservationModal()"><i class="fa-solid fa-calendar-plus"></i> Réserver</button>
+        </div>
+      </div>
+
+      <div class="table-container card">
+        <table id="reservationsTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Véhicule</th>
+              <th>Client</th>
+              <th>Date Début</th>
+              <th>Date Fin</th>
+              <th>Coût Total</th>
+              <th>Paiement</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="reservationsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="carModal" class="modal-overlay">
+    <div class="modal-box card">
+      <div class="modal-header">
+        <h3 id="carModalTitle">Ajouter une voiture</h3>
+        <button class="close-btn" data-close-modal="carModal">&times;</button>
+      </div>
+      <form id="carForm" novalidate>
+        <input type="hidden" id="carId">
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="carMarque">Marque</label>
+            <input type="text" id="carMarque">
+          </div>
+          <div class="form-group">
+            <label for="carModele">Modèle</label>
+            <input type="text" id="carModele">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="carAnnee">Année</label>
+            <input type="number" id="carAnnee">
+          </div>
+          <div class="form-group">
+            <label for="carImmatriculation">Immatriculation</label>
+            <input type="text" id="carImmatriculation" placeholder="12345-A-6">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="carPrix">Prix par Jour (DH)</label>
+            <input type="number" id="carPrix">
+          </div>
+          <div class="form-group">
+            <label for="carDispo">Disponibilité</label>
+            <select id="carDispo">
+              <option value="true">Disponible</option>
+              <option value="false">Louée / Indisponible</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="carModal">Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="clientModal" class="modal-overlay">
+    <div class="modal-box card">
+      <div class="modal-header">
+        <h3 id="clientModalTitle">Ajouter un nouveau client</h3>
+        <button class="close-btn" data-close-modal="clientModal">&times;</button>
+      </div>
+      <form id="clientForm" novalidate>
+        <input type="hidden" id="clientId">
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="clientNom">Nom</label>
+            <input type="text" id="clientNom">
+          </div>
+          <div class="form-group">
+            <label for="clientPrenom">Prénom</label>
+            <input type="text" id="clientPrenom">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="clientPhone">Téléphone</label>
+          <input type="text" id="clientPhone" placeholder="06XXXXXXXX">
+        </div>
+        <div class="form-group">
+          <label for="clientEmail">Email</label>
+          <input type="email" id="clientEmail">
+        </div>
+        <div class="form-group">
+          <label for="clientPermis">Numéro de Permis</label>
+          <input type="text" id="clientPermis">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="clientModal">Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="reservationModal" class="modal-overlay">
+    <div class="modal-box card">
+      <div class="modal-header">
+        <h3 id="resModalTitle">Nouvelle Réservation</h3>
+        <button class="close-btn" data-close-modal="reservationModal">&times;</button>
+      </div>
+      <form id="reservationForm" novalidate>
+        <input type="hidden" id="resId">
+        <div class="form-group">
+          <label for="resCar">Sélectionner une Voiture</label>
+          <select id="resCar"></select>
+        </div>
+        <div class="form-group">
+          <label for="resClient">Sélectionner un Client</label>
+          <select id="resClient"></select>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="resDebut">Date de Début</label>
+            <input type="date" id="resDebut">
+          </div>
+          <div class="form-group">
+            <label for="resFin">Date de Fin</label>
+            <input type="date" id="resFin">
+          </div>
+        </div>
+        <div class="live-pricing card">
+          <span>Coût Estimé :</span>
+          <strong id="livePrice">0.00 DH</strong>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="reservationModal">Annuler</button>
+          <button type="submit" class="btn btn-primary">Créer l'engagement</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="paymentModal" class="modal-overlay">
+    <div class="modal-box card pay-box">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-credit-card"></i> Passerelle de Paiement Sécurisé</h3>
+        <button class="close-btn" data-close-modal="paymentModal">&times;</button>
+      </div>
+      <div class="amount-to-pay">
+        <span>Montant à régler :</span>
+        <h2 id="payAmountTarget">0.00 DH</h2>
+      </div>
+      <form id="paymentForm" novalidate>
+        <input type="hidden" id="payResId">
+        <div class="form-group">
+          <label for="cardNum">Numéro de carte</label>
+          <input type="text" id="cardNum" placeholder="4532 •••• •••• 8824" maxlength="16">
+        </div>
+        <div class="form-group">
+          <label for="cardHolder">Nom du Titulaire</label>
+          <input type="text" id="cardHolder" placeholder="M. SARA EL AMRANI">
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="cardExp">Date d'expiration</label>
+            <input type="month" id="cardExp">
+          </div>
+          <div class="form-group">
+            <label for="cardCvv">CVV</label>
+            <input type="password" id="cardCvv" placeholder="•••" maxlength="3">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-success btn-block"><i class="fa-solid fa-lock"></i> Valider la Transaction</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="confirmModal" class="modal-overlay">
+    <div class="modal-box card confirm-box animate-fade-in">
+      <div class="confirm-icon"><i class="fa-solid fa-circle-question"></i></div>
+      <h3 id="confirmText">Voulez-vous vraiment continuer ?</h3>
+      <p id="confirmSubtext" class="subtext"></p>
+      <div class="confirm-actions">
+        <button class="btn btn-secondary" data-close-modal="confirmModal">Non, Annuler</button>
+        <button id="confirmYes" class="btn btn-danger">Oui, Supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/cars.js"></script>
+  <script src="js/clients.js"></script>
+  <script src="js/payment.js"></script>
+  <script src="js/reservation.js"></script>
+</body>
+</html>
